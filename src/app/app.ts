@@ -117,7 +117,7 @@ export class Py implements OnInit {
         </a>
         <nav>
           @for (l of links; track l.id) { <a [href]="'#' + l.id" [class.on]="active() === l.id">{{ l.t }}</a> }
-          <a class="dl" [href]="cv" download="El_Makhtar_Laarif_cv .pdf">CV ↓</a>
+          <a class="dl" href="/projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf">CV ↓</a>
           <a href="#contact" class="cta" magnet>Contact</a>
         </nav>
       </div>
@@ -133,7 +133,7 @@ export class Py implements OnInit {
           <p class="sub">Je conçois des applications web performantes — de l’API Java à l’interface Angular.</p>
           <div class="btns">
             <a class="btn" href="#projects" magnet>Voir mes projets</a>
-            <a class="btn cv" [href]="cv" download="El_Makhtar_Laarif_CV.pdf" magnet>↓ Télécharger mon CV</a>
+            <a class="btn cv" href="projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf" magnet>↓ Télécharger mon CV</a>
             <a class="btn ghost" href="https://github.com/ELMAKHTARLAARIF" target="_blank" magnet>GitHub ↗</a>
           </div>
         </div>
@@ -174,7 +174,7 @@ export class Py implements OnInit {
           </div>
           <div class="glass b-loc" spot reveal><span class="pin"><i></i></span><div><b>Youssoufia, Maroc 🇲🇦</b><small>Disponible pour stage &amp; alternance</small></div></div>
           <div class="glass b-lang" spot reveal style="--d:.1s"><b>Langues</b><div class="pills"><span>Amazigh</span><span>Arabe</span><span>Français A2</span><span>Anglais A2</span></div></div>
-          <a class="glass b-cv" spot reveal style="--d:.2s" [href]="cv" download="El_Makhtar_Laarif_cv .pdf"><b>Télécharger mon CV</b><small>PDF · 1 page</small><span class="arr">↓</span></a>
+          <a class="glass b-cv" spot reveal style="--d:.2s" href="projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf"><b>Télécharger mon CV</b><small>PDF · 1 page</small><span class="arr">↓</span></a>
         </div>
       </section>
 
@@ -248,7 +248,7 @@ export class Py implements OnInit {
         <h2 class="giant" reveal="zoom">@for (c of letters; track $index) { <span class="gl" [style.--i]="$index">{{ c }}</span> }<span class="gl grad">.</span></h2>
         <div class="btns" reveal style="--d:.15s">
           <button class="btn" magnet (click)="copy()">{{ copied() ? 'Copié ✔' : 'mokhtarlaarif54@gmail.com' }}</button>
-          <a class="btn cv" magnet [href]="cv" download="El_Makhtar_Laarif_CV.pdf">↓ Télécharger mon CV</a>
+          <a class="btn cv" magnet href="projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf">↓ Télécharger mon CV</a>
           <a class="btn ghost" magnet href="https://linkedin.com/in/laarif-el-makhtar" target="_blank">LinkedIn ↗</a>
           <a class="btn ghost" magnet href="tel:+212670983477">+212 670 983 477</a>
         </div>
@@ -270,7 +270,7 @@ export class App {
     { i: '⚙️', t: 'Back-End', l: ['Java', 'JEE', 'Spring Boot', 'PHP', 'Laravel', '.NET'] },
     { i: '🤖', t: 'IA & IA générative', l: ['LLM', 'Prompt Engineering', 'Spring AI', 'LangChain', 'RAG', 'Agentic RAG', 'Embeddings', 'pgvector', 'Agents IA', 'MCP'] },
     { i: '🗄️', t: 'Bases de données', l: ['SQL Server', 'MySQL', 'PostgreSQL'] },
-    { i: '🧰', t: 'Outils', l: ['Git', 'GitHub', 'Docker', 'Jira', 'Figma'] },
+    { i: '🧰', t: 'Outils', l: ['Git', 'GitHub','Linux','Docker', 'Jira', 'Figma','CI','CD'] },
     { i: '🧭', t: 'Concepts & méthodes', l: ['POO', 'MVC', 'MVVM', 'Agile', 'Scrum'] }];
   code = `<i class="k">const</i> <i class="v">elMakhtar</i> = &#123;
   <i class="p">role</i>: <i class="s">'Full Stack Developer'</i>,
