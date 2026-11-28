@@ -1,7 +1,8 @@
-import { Component, Directive, ElementRef, HostListener, Input, NgZone, inject, signal } from '@angular/core';
+import { Component, Directive, ElementRef, HostListener, Input, NgZone, OnInit, inject, signal } from '@angular/core';
 import { Bg3d } from './hero3d';
 import { Cursor, Shots, SkillSphere } from './widgets';
 
+/* ───────── directives: every one is a small reusable animation ───────── */
 @Directive({ selector: '[tilt]' })
 export class Tilt {
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -18,11 +19,34 @@ export class Magnet {
   @HostListener('mousemove', ['$event']) m(e: MouseEvent) { const r = this.el.getBoundingClientRect(); this.el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.3}px,${(e.clientY - r.top - r.height / 2) * 0.4}px)`; }
   @HostListener('mouseleave') l() { this.el.style.transform = ''; }
 }
+/** Spotlight: a soft light follows the mouse inside the card. */
+@Directive({ selector: '[spot]' })
+export class Spot {
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  @HostListener('mousemove', ['$event']) m(e: MouseEvent) { const r = this.el.getBoundingClientRect(); this.el.style.setProperty('--sx', e.clientX - r.left + 'px'); this.el.style.setProperty('--sy', e.clientY - r.top + 'px'); }
+}
+/** Scroll reveal. Variants: reveal="left|right|zoom|flip" (default: slide up). Delay: style="--d:.2s". */
 @Directive({ selector: '[reveal]' })
-export class Reveal {
+export class Reveal implements OnInit {
+  @Input('reveal') kind = '';
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  ngOnInit() {
+    this.el.classList.add('rv'); if (this.kind) this.el.classList.add('rv-' + this.kind);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { this.el.classList.add('in'); io.disconnect(); setTimeout(() => this.el.classList.add('done'), 1300); } }, { threshold: 0.04, rootMargin: '0px 0px -8% 0px' });
+    io.observe(this.el);
+  }
+}
+/** Word-by-word slide-up title animation. */
+@Directive({ selector: '[split]' })
+export class Split {
   constructor() {
-    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement; el.classList.add('rv');
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add('in'); io.disconnect(); } }, { threshold: 0.12 }); io.observe(el);
+    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement; el.classList.add('sp');
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      const words = (el.textContent || '').trim().split(/\s+/); el.textContent = '';
+      words.forEach((w, i) => { const o = document.createElement('span'), n = document.createElement('span'); o.className = 'w'; n.textContent = w; n.style.setProperty('--i', String(i)); o.appendChild(n); el.appendChild(o); el.appendChild(document.createTextNode(' ')); });
+      requestAnimationFrame(() => el.classList.add('sp-on'));
+    }, { threshold: 0.2 }); io.observe(el);
   }
 }
 @Directive({ selector: '[scramble]' })
@@ -51,16 +75,24 @@ export class ScrollFill {
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   @HostListener('window:scroll') s() { const r = this.el.getBoundingClientRect(); this.el.style.setProperty('--p', String(Math.max(0, Math.min(1, (innerHeight * 0.65 - r.top) / r.height)))); }
 }
-
+/** Mouse parallax variables (--mx / --my) for the hero. */
 @Directive({ selector: '[parallax]' })
 export class Parallax {
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   @HostListener('mousemove', ['$event']) m(e: MouseEvent) { const r = this.el.getBoundingClientRect(); this.el.style.setProperty('--mx', String(((e.clientX - r.left) / r.width) * 2 - 1)); this.el.style.setProperty('--my', String(((e.clientY - r.top) / r.height) * 2 - 1)); }
   @HostListener('mouseleave') l() { this.el.style.setProperty('--mx', '0'); this.el.style.setProperty('--my', '0'); }
 }
+/** Scroll parallax: element drifts vertically at its own speed (--py). */
+@Directive({ selector: '[py]' })
+export class Py implements OnInit {
+  @Input('py') f = 0.1;
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  ngOnInit() { this.s(); }
+  @HostListener('window:scroll') s() { const r = this.el.getBoundingClientRect(); this.el.style.setProperty('--py', (r.top + r.height / 2 - innerHeight / 2) * -this.f + 'px'); }
+}
 
 @Component({
-  selector: 'app-root', imports: [Bg3d, Cursor, Shots, SkillSphere, Tilt, Magnet, Reveal, Scramble, Count, ScrollFill, Parallax],
+  selector: 'app-root', imports: [Bg3d, Cursor, Shots, SkillSphere, Tilt, Magnet, Spot, Reveal, Split, Scramble, Count, ScrollFill, Parallax, Py],
   template: `
     <app-cursor/>
     <bg-3d/>
@@ -68,8 +100,8 @@ export class Parallax {
     <div class="loader" [class.done]="ready()">
       <div class="ld">
         <img class="ldimg"
-             src="/projects/profile-900.webp"
-             srcset="/projects/profile-600.webp 600w, /projects/profile-900.webp 900w"
+             src="/projects/profile-1254.webp"
+             srcset="/projects/profile-1254.webp 800w, /projects/profile-1254.webp 800w"
              sizes="min(340px, 80vw)"
              width="340" height="340"
              fetchpriority="high"
@@ -79,32 +111,36 @@ export class Parallax {
     </div>
 
     <header class="nav">
-      <a href="#top" class="logo">
-        <span class="av"><img src="/projects/avatar-200.webp" width="40" height="40" alt=""/></span>EML<span>.</span>
-      </a>
-      <nav>
-        <a href="#about">À propos</a><a href="#skills">Skills</a><a href="#projects">Projets</a><a href="#journey">Parcours</a><a class="dl" href="/projects/El_Makhtar_Laarif_CV.pdf" download="/projects/El_Makhtar_Laarif_CV.pdf">CV ↓</a><a
-          href="#contact" class="cta" magnet>Contact</a>
-      </nav>
+      <div class="pill">
+        <a href="#top" class="logo">
+          <span class="av"><img src="/projects/avatar-512.webp" width="40" height="40" alt=""/></span>EML<span>.</span>
+        </a>
+        <nav>
+          @for (l of links; track l.id) { <a [href]="'#' + l.id" [class.on]="active() === l.id">{{ l.t }}</a> }
+          <a class="dl" [href]="cv" download="El_Makhtar_Laarif_cv .pdf">CV ↓</a>
+          <a href="#contact" class="cta" magnet>Contact</a>
+        </nav>
+      </div>
     </header>
 
     <main id="top" [class.go]="ready()">
+      <div class="fx"><div class="aurora"><i></i><i></i><i></i></div><div class="floor"></div></div>
+
       <section class="hero" parallax>
         <div class="htxt"><p class="tag"><i></i> Disponible · stage & alternance</p>
-          <h1 class="mega"><span class="ln"><span>El Makhtar</span></span><span class="ln"><span
-              class="grad">Laarif</span></span></h1>
+          <h1 class="mega"><span class="ln"><span>El Makhtar</span></span><span class="ln"><span class="grad">Laarif</span></span></h1>
           <p class="role">&gt; {{ typed() }}<b class="caret"></b></p>
           <p class="sub">Je conçois des applications web performantes — de l’API Java à l’interface Angular.</p>
           <div class="btns">
             <a class="btn" href="#projects" magnet>Voir mes projets</a>
-            <a class="btn cv" href="/projects/El_Makhtar_Laarif_CV.pdf" download="/projects/El_Makhtar_Laarif_CV.pdf" magnet>↓ Télécharger mon CV</a>
+            <a class="btn cv" [href]="cv" download="El_Makhtar_Laarif_CV.pdf" magnet>↓ Télécharger mon CV</a>
             <a class="btn ghost" href="https://github.com/ELMAKHTARLAARIF" target="_blank" magnet>GitHub ↗</a>
           </div>
         </div>
         <div class="scene">
           <div class="photo">
-            <img src="/projects/profile-900.webp"
-                 srcset="/projects/profile-600.webp 600w, /projects/profile-900.webp 900w"
+            <img src="/projects/profile-800.webp"
+                 srcset="/projects/profile-1254.webp 600w, /projects/profile-1254.webp 900w"
                  sizes="(max-width: 860px) 300px, 380px"
                  width="380" height="475"
                  fetchpriority="high"
@@ -115,56 +151,56 @@ export class Parallax {
       </section>
 
       <div class="marq">
-        <div>@for (k of [1, 2]; track k) {
-          <span>JAVA ✦ ANGULAR ✦ SPRING BOOT ✦ LARAVEL ✦ .NET ✦ POSTGRESQL ✦ DOCKER ✦ TAILWIND ✦ SPRING AI ✦ RAG ✦ </span>
-        }</div>
+        <div class="row">@for (k of [1, 2]; track k) { <span>{{ m1 }}</span> }</div>
+        <div class="row rev">@for (k of [1, 2]; track k) { <span>{{ m2 }}</span> }</div>
       </div>
 
-      <section id="about" class="sec two">
-        <div reveal><h2 class="sech"><span scramble>À propos</span></h2>
-          <p class="lead">Développeur Full Stack formé à <b>YouCode (UM6P)</b>, passionné par les technologies web et la
-            création de solutions numériques performantes. Motivé, rigoureux et orienté résultats, je mets mes
-            compétences au service de projets innovants.</p>
-          <div class="stats">
-            <div tilt><b [count]="3">0</b>projets</div>
-            <div tilt><b [count]="24">0</b>repos GitHub</div>
-            <div tilt><b [count]="10">0</b>technos</div>
-            <div tilt><b [count]="1">0</b>stage PFA</div>
+      <!-- 01 · ABOUT (bento grid) -->
+      <section id="about" class="sec">
+        <div class="sech"><span class="eyebrow" scramble>01 / about</span><h2><span split>À propos</span></h2></div>
+        <div class="bento">
+          <div class="glass b-intro" spot reveal="left">
+            <p class="lead">Développeur Full Stack formé à <b>YouCode (UM6P)</b>, passionné par les technologies web et la création de solutions numériques performantes. Motivé, rigoureux et orienté résultats, je mets mes compétences au service de projets innovants.</p>
+          </div>
+          <div class="glass b-code code" spot reveal="right" tilt>
+            <div class="dots"><i></i><i></i><i></i><span>profile.ts</span></div>
+            <pre [innerHTML]="code"></pre>
+          </div>
+          <div class="b-stats">
+            <div class="glass st" spot tilt reveal="zoom"><b [count]="3">0</b>projets</div>
+            <div class="glass st" spot tilt reveal="zoom" style="--d:.08s"><b [count]="24">0</b>repos GitHub</div>
+            <div class="glass st" spot tilt reveal="zoom" style="--d:.16s"><b [count]="10">0</b>technos</div>
+            <div class="glass st" spot tilt reveal="zoom" style="--d:.24s"><b [count]="1">0</b>stage PFA</div>
+          </div>
+          <div class="glass b-loc" spot reveal><span class="pin"><i></i></span><div><b>Youssoufia, Maroc 🇲🇦</b><small>Disponible pour stage &amp; alternance</small></div></div>
+          <div class="glass b-lang" spot reveal style="--d:.1s"><b>Langues</b><div class="pills"><span>Amazigh</span><span>Arabe</span><span>Français A2</span><span>Anglais A2</span></div></div>
+          <a class="glass b-cv" spot reveal style="--d:.2s" [href]="cv" download="El_Makhtar_Laarif_cv .pdf"><b>Télécharger mon CV</b><small>PDF · 1 page</small><span class="arr">↓</span></a>
+        </div>
+      </section>
+
+      <!-- 02 · SKILLS -->
+      <section id="skills" class="sec">
+        <div class="sech"><span class="eyebrow" scramble>02 / skills</span><h2><span split>Compétences</span></h2></div>
+        <div class="skgrid">
+          <div class="sphere" reveal="zoom"><skill-sphere/><p class="mut">Passe la souris sur la sphère pour la faire tourner.</p></div>
+          <div class="groups">
+            @for (g of skills; track g.t; let i = $index) {
+              <div class="glass sk" spot reveal [style.--d]="i * 0.07 + 's'"><h3><i>{{ g.i }}</i>{{ g.t }}</h3>
+                <div class="pills">@for (s of g.l; track s) { <span>{{ s }}</span> }</div></div>
+            }
           </div>
         </div>
-        <div class="code glass" reveal tilt>
-          <div class="dots"><i></i><i></i><i></i><span>profile.ts</span></div>
-          <pre [innerHTML]="code"></pre>
-        </div>
       </section>
 
-      <section id="skills" class="sec two rev">
-        <div reveal>
-          <skill-sphere/>
-        </div>
-        <div reveal><h2 class="sech"><span scramble>Compétences</span></h2>
-          <p class="mut">Passe la souris sur la sphère ↖ pour la faire tourner.</p>
-          @for (g of skills; track g.t) {
-            <div class="sg"><h3>{{ g.t }}</h3>
-              <div class="pills">@for (s of g.l; track s) {
-                <span tilt>{{ s }}</span>
-              }</div>
-            </div>
-          }</div>
-      </section>
-
-      <section id="projects" class="sec wide"><h2 class="sech" reveal><span scramble>Projets</span><small>03</small>
-      </h2>
-        <article class="chap" reveal>
-          <div class="ch"><span class="num">01</span>
+      <!-- 03 · PROJECTS -->
+      <section id="projects" class="sec wide">
+        <div class="sech"><span class="eyebrow" scramble>03 / work</span><h2><span split>Projets</span></h2></div>
+        <article class="chap" reveal="flip">
+          <div class="ch"><span class="num" [py]="0.12">01</span>
             <div><h3>Restaurant Management</h3><span class="badge">▣ Captures</span>
-              <p>Application web pour un restaurant gastronomique, avec deux espaces bien séparés : un site client
-                (accueil, carte, panier, réservation en ligne, suivi des commandes) et un tableau de bord administrateur
-                (statistiques, commandes, réservations, gestion de la carte et des clients).</p>
-              <div class="pills"><span>Laravel</span><span>PHP</span><span>Blade</span><span>Tailwind CSS</span><span>MySQL</span><span>Stripe</span>
-              </div>
-              <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/Gestion_restaurant" target="_blank" magnet>Voir le
-                code ↗</a></div>
+              <p>Application web pour un restaurant gastronomique, avec deux espaces bien séparés : un site client (accueil, carte, panier, réservation en ligne, suivi des commandes) et un tableau de bord administrateur (statistiques, commandes, réservations, gestion de la carte et des clients).</p>
+              <div class="pills"><span>Laravel</span><span>PHP</span><span>Blade</span><span>Tailwind CSS</span><span>MySQL</span><span>Stripe</span></div>
+              <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/Gestion_restaurant" target="_blank" magnet>Voir le code ↗</a></div>
           </div>
           <h4 class="sub"><span>Espace client</span> site public</h4>
           <shots [list]="rsClient"/>
@@ -172,72 +208,76 @@ export class Parallax {
           <shots [list]="rsAdmin"/>
         </article>
 
-        <article class="chap" reveal>
-          <div class="ch"><span class="num">02</span>
+        <article class="chap" reveal="flip">
+          <div class="ch"><span class="num" [py]="0.12">02</span>
             <div><h3>Virtual Workspace</h3><span class="badge">▣ Captures</span>
-              <p>Application web interactive de gestion du personnel : plan d’étage, affectation des collaborateurs aux
-                salles selon leur rôle, profils avec expériences, validation des champs et sauvegarde dans le
-                localStorage.</p>
-              <div class="pills"><span>HTML</span><span>CSS</span><span>JavaScript ES6</span><span>localStorage</span>
-              </div>
-              <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/Virtual_Workspace" target="_blank" magnet>Voir le
-                code ↗</a></div>
+              <p>Application web interactive de gestion du personnel : plan d’étage, affectation des collaborateurs aux salles selon leur rôle, profils avec expériences, validation des champs et sauvegarde dans le localStorage.</p>
+              <div class="pills"><span>HTML</span><span>CSS</span><span>JavaScript ES6</span><span>localStorage</span></div>
+              <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/Virtual_Workspace" target="_blank" magnet>Voir le code ↗</a></div>
           </div>
           <shots [list]="ws"/>
         </article>
 
-        <article class="chap" reveal>
-          <div class="ch"><span class="num">03</span>
+        <article class="chap" reveal="flip">
+          <div class="ch"><span class="num" [py]="0.12">03</span>
             <div><h3>Clinic Manager</h3><span class="badge">▣ Captures</span>
-              <p>Application Java EE de gestion de clinique avec trois espaces (admin, médecin, patient) : dashboard,
-                médecins, patients, spécialités, départements, disponibilités et prise de rendez-vous.</p>
-              <div class="pills">
-                <span>Java</span><span>JSP · JSTL</span><span>Servlets</span><span>Hibernate</span><span>PostgreSQL</span><span>Maven</span>
-              </div>
-              <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/clinic-manager" target="_blank" magnet>Voir le
-                code ↗</a></div>
+              <p>Application Java EE de gestion de clinique avec trois espaces (admin, médecin, patient) : dashboard, médecins, patients, spécialités, départements, disponibilités et prise de rendez-vous.</p>
+              <div class="pills"><span>Java</span><span>JSP · JSTL</span><span>Servlets</span><span>Hibernate</span><span>PostgreSQL</span><span>Maven</span></div>
+              <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/clinic-manager" target="_blank" magnet>Voir le code ↗</a></div>
           </div>
           <shots [list]="cl"/>
         </article>
       </section>
 
-      <section id="journey" class="sec"><h2 class="sech" reveal><span scramble>Parcours</span></h2>
-        <div class="tl" scrollFill>@for (e of timeline; track e.t) {
-          <div class="ti" reveal><i></i>
-            <div class="glass" tilt><small>{{ e.d }}</small>
-              <h3>{{ e.t }}</h3>
-              <p>{{ e.s }}</p></div>
-          </div>
-        }</div>
+      <!-- 04 · JOURNEY (zig-zag timeline) -->
+      <section id="journey" class="sec">
+        <div class="sech"><span class="eyebrow" scramble>04 / journey</span><h2><span split>Parcours</span></h2></div>
+        <div class="tl" scrollFill>
+          @for (e of timeline; track e.t; let i = $index) {
+            <div class="ti" [class.r]="i % 2" [reveal]="i % 2 ? 'right' : 'left'"><i></i>
+              <div class="glass" spot><small>{{ e.d }}</small><h3>{{ e.t }}</h3><p>{{ e.s }}</p></div>
+            </div>
+          }
+        </div>
       </section>
 
+      <!-- 05 · CONTACT -->
       <section id="contact" class="sec center">
+        <div class="blob"></div>
         <p class="mut" reveal>Un projet, un stage, une idée ?</p>
-        <h2 class="giant" reveal>Parlons-en<span class="grad">.</span></h2>
-        <div class="btns" reveal>
+        <h2 class="giant" reveal="zoom">@for (c of letters; track $index) { <span class="gl" [style.--i]="$index">{{ c }}</span> }<span class="gl grad">.</span></h2>
+        <div class="btns" reveal style="--d:.15s">
           <button class="btn" magnet (click)="copy()">{{ copied() ? 'Copié ✔' : 'mokhtarlaarif54@gmail.com' }}</button>
-          <a class="btn cv" magnet href="/projects/El_Makhtar_Laarif_CV.pdf" download="/projects/El_Makhtar_Laarif_CV.pdf">↓ Télécharger mon CV</a>
-          <a class="btn ghost" magnet href="https://linkedin.com/in/laarif-el-makhtar" target="_blank">LinkedIn ↗</a><a
-            class="btn ghost" magnet href="tel:+212670983477">+212 670 983 477</a></div>
-        <footer>© 2026 El Makhtar Laarif · Youssoufia, Maroc · Fait avec Angular & Three.js</footer>
+          <a class="btn cv" magnet [href]="cv" download="El_Makhtar_Laarif_CV.pdf">↓ Télécharger mon CV</a>
+          <a class="btn ghost" magnet href="https://linkedin.com/in/laarif-el-makhtar" target="_blank">LinkedIn ↗</a>
+          <a class="btn ghost" magnet href="tel:+212670983477">+212 670 983 477</a>
+        </div>
+        <footer><span>© 2026 El Makhtar Laarif · Youssoufia, Maroc · Fait avec Angular & Three.js</span><a href="#top" class="totop" magnet aria-label="Retour en haut">↑</a></footer>
       </section>
     </main>`,
 })
 export class App {
   zone = inject(NgZone);
-  pct = signal(0); ready = signal(false); prog = signal(0); copied = signal(false); typed = signal('');
-  roles = ['Développeur Full Stack', 'Java · Spring Boot · Angular', 'Laravel · PHP · Tailwind', '.NET · SaaS'];
+  cv = '/El_Makhtar_Laarif_CV.pdf';
+  pct = signal(0); ready = signal(false); prog = signal(0); copied = signal(false); typed = signal(''); active = signal('');
+  links = [{ id: 'about', t: 'À propos' }, { id: 'skills', t: 'Skills' }, { id: 'projects', t: 'Projets' }, { id: 'journey', t: 'Parcours' }];
+  letters = 'Parlons-en'.split('');
+  m1 = 'JAVA ✦ ANGULAR ✦ SPRING BOOT ✦ LARAVEL ✦ .NET ✦ POSTGRESQL ✦ DOCKER ✦ TAILWIND ✦ ';
+  m2 = 'SPRING AI ✦ RAG ✦ LANGCHAIN ✦ MCP ✦ PGVECTOR ✦ AGENTS IA ✦ LLM ✦ GIT ✦ ';
+  roles = ['Développeur Full Stack', 'Java · Spring Boot · Angular', 'Laravel · PHP · Tailwind', '.NET · SaaS', 'IA générative · RAG · MCP'];
   skills = [
-    { t: 'Front-End', l: ['HTML', 'CSS', 'Tailwind CSS', 'JavaScript', 'React JS', 'Angular'] }, { t: 'Back-End', l: ['Java', 'JEE', 'Spring Boot', 'PHP', 'Laravel', '.NET'] },
-    { t: 'IA & IA générative', l: ['LLM', 'Prompt Engineering', 'Spring AI', 'LangChain', 'RAG', 'Agentic RAG', 'Embeddings', 'pgvector', 'Agents IA', 'MCP'] },
-    { t: 'Bases de données', l: ['SQL Server', 'MySQL', 'PostgreSQL'] }, { t: 'Outils', l: ['Git', 'GitHub', 'Docker', 'Jira', 'Figma'] },
-    { t: 'Concepts & méthodes', l: ['POO', 'MVC', 'MVVM', 'Agile', 'Scrum'] }];
+    { i: '🎨', t: 'Front-End', l: ['HTML', 'CSS', 'Tailwind CSS', 'JavaScript', 'React JS', 'Angular'] },
+    { i: '⚙️', t: 'Back-End', l: ['Java', 'JEE', 'Spring Boot', 'PHP', 'Laravel', '.NET'] },
+    { i: '🤖', t: 'IA & IA générative', l: ['LLM', 'Prompt Engineering', 'Spring AI', 'LangChain', 'RAG', 'Agentic RAG', 'Embeddings', 'pgvector', 'Agents IA', 'MCP'] },
+    { i: '🗄️', t: 'Bases de données', l: ['SQL Server', 'MySQL', 'PostgreSQL'] },
+    { i: '🧰', t: 'Outils', l: ['Git', 'GitHub', 'Docker', 'Jira', 'Figma'] },
+    { i: '🧭', t: 'Concepts & méthodes', l: ['POO', 'MVC', 'MVVM', 'Agile', 'Scrum'] }];
   code = `<i class="k">const</i> <i class="v">elMakhtar</i> = &#123;
   <i class="p">role</i>: <i class="s">'Full Stack Developer'</i>,
   <i class="p">school</i>: <i class="s">'YouCode · UM6P'</i>,
   <i class="p">stack</i>: [<i class="s">'Java'</i>, <i class="s">'Angular'</i>, <i class="s">'Laravel'</i>, <i class="s">'.NET'</i>],
+  <i class="p">ai</i>: [<i class="s">'Spring AI'</i>, <i class="s">'RAG'</i>, <i class="s">'MCP'</i>],
   <i class="p">based</i>: <i class="s">'Youssoufia, Maroc 🇲🇦'</i>,
-  <i class="p">languages</i>: [<i class="s">'Amazigh'</i>, <i class="s">'Arabe'</i>, <i class="s">'Français'</i>, <i class="s">'English'</i>],
   <i class="p">openToWork</i>: <i class="k">true</i>,
   <i class="p">coffee</i>: <i class="k">Infinity</i>,
 &#125;;`;
@@ -252,7 +292,11 @@ export class App {
     { d: '2023 – 2024 · El Guerdane', t: 'Lycée Al Irfane', s: 'Baccalauréat Sciences Physiques.' }];
   constructor() {
     const id = setInterval(() => { this.pct.update(p => Math.min(100, p + 4 + ((Math.random() * 6) | 0))); if (this.pct() >= 100) { clearInterval(id); setTimeout(() => this.ready.set(true), 250); } }, 60);
-    this.zone.runOutsideAngular(() => addEventListener('scroll', () => { const p = (scrollY / Math.max(1, document.body.scrollHeight - innerHeight)) * 100; this.zone.run(() => this.prog.set(p)); }, { passive: true }));
+    this.zone.runOutsideAngular(() => addEventListener('scroll', () => {
+      const p = (scrollY / Math.max(1, document.body.scrollHeight - innerHeight)) * 100;
+      let a = ''; for (const l of this.links) { const el = document.getElementById(l.id); if (el && el.getBoundingClientRect().top < innerHeight * 0.45) a = l.id; }
+      this.zone.run(() => { this.prog.set(p); if (a !== this.active()) this.active.set(a); });
+    }, { passive: true }));
     let ri = 0, ci = 0, del = false;
     setInterval(() => { const w = this.roles[ri]; ci += del ? -1 : 1; this.typed.set(w.slice(0, ci)); if (!del && ci === w.length) { del = true; ci += 12; } else if (del && ci <= 0) { del = false; ri = (ri + 1) % this.roles.length; } }, 70);
   }
