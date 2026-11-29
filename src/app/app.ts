@@ -70,10 +70,20 @@ export class Count {
     }); io.observe(el);
   }
 }
+/** The road: --p = how far the car has driven (0→1). Adds .drive while scrolling, lights checkpoints, updates the HUD label. */
 @Directive({ selector: '[scrollFill]' })
 export class ScrollFill {
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  @HostListener('window:scroll') s() { const r = this.el.getBoundingClientRect(); this.el.style.setProperty('--p', String(Math.max(0, Math.min(1, (innerHeight * 0.65 - r.top) / r.height)))); }
+  private t = 0; private items: HTMLElement[] = []; private hud: HTMLElement | null = null;
+  @HostListener('window:scroll') s() {
+    const r = this.el.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * 0.65 - r.top) / r.height));
+    this.el.style.setProperty('--p', String(p));
+    this.el.classList.add('drive'); clearTimeout(this.t); this.t = window.setTimeout(() => this.el.classList.remove('drive'), 180);
+    if (!this.items.length) { this.items = Array.from(this.el.querySelectorAll<HTMLElement>('.ti')); this.hud = this.el.querySelector('.hud b'); }
+    let label = '';
+    for (const it of this.items) { const on = p >= (it.offsetTop + 40) / this.el.offsetHeight; it.classList.toggle('on', on); if (on) label = it.dataset['label'] || label; }
+    if (this.hud && this.hud.textContent !== (label || 'Départ')) this.hud.textContent = label || 'Départ';
+  }
 }
 /** Mouse parallax variables (--mx / --my) for the hero. */
 @Directive({ selector: '[parallax]' })
@@ -127,7 +137,7 @@ export class Py implements OnInit {
       <div class="fx"><div class="aurora"><i></i><i></i><i></i></div><div class="floor"></div></div>
 
       <section class="hero" parallax>
-        <div class="htxt"><p class="tag"><i></i> Disponible · stage & alternance</p>
+        <div class="htxt">
           <h1 class="mega"><span class="ln"><span>El Makhtar</span></span><span class="ln"><span class="grad">Laarif</span></span></h1>
           <p class="role">&gt; {{ typed() }}<b class="caret"></b></p>
           <p class="sub">Je conçois des applications web performantes — de l’API Java à l’interface Angular.</p>
@@ -155,26 +165,42 @@ export class Py implements OnInit {
         <div class="row rev">@for (k of [1, 2]; track k) { <span>{{ m2 }}</span> }</div>
       </div>
 
-      <!-- 01 · ABOUT (bento grid) -->
-      <section id="about" class="sec">
+      <!-- 01 · ABOUT (floating in space) -->
+      <section id="about" class="sec space-sec" parallax>
+        <div class="space" aria-hidden="true">
+          <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+          <div class="planet"></div>
+          <div class="orbits"><div class="ring"><b></b></div><div class="ring r2"><b></b></div></div>
+          <i class="shoot"></i><i class="shoot s2"></i>
+        </div>
         <div class="sech"><span class="eyebrow" scramble>01 / about</span><h2><span split>À propos</span></h2></div>
-        <div class="bento">
-          <div class="glass b-intro" spot reveal="left">
-            <p class="lead">Développeur Full Stack formé à <b>YouCode (UM6P)</b>, passionné par les technologies web et la création de solutions numériques performantes. Motivé, rigoureux et orienté résultats, je mets mes compétences au service de projets innovants.</p>
+        <div class="float-grid">
+          <div class="fc b-intro" style="--z:1.1;--t:8s;--dly:0s;--r0:-.5deg;--r1:.7deg">
+            <div class="glass" spot reveal="left">
+              <p class="lead">Développeur Full Stack formé à <b>YouCode (UM6P)</b>, passionné par les technologies web et la création de solutions numériques performantes. Motivé, rigoureux et orienté résultats, je mets mes compétences au service de projets innovants.</p>
+            </div>
           </div>
-          <div class="glass b-code code" spot reveal="right" tilt>
-            <div class="dots"><i></i><i></i><i></i><span>profile.ts</span></div>
-            <pre [innerHTML]="code"></pre>
+          <div class="fc b-code" style="--z:1.7;--t:9.5s;--dly:-2s;--r0:.9deg;--r1:-.6deg">
+            <div class="glass code" spot tilt reveal="right">
+              <div class="dots"><i></i><i></i><i></i><span>profile.ts</span></div>
+              <pre [innerHTML]="code"></pre>
+            </div>
           </div>
           <div class="b-stats">
-            <div class="glass st" spot tilt reveal="zoom"><b [count]="3">0</b>projets</div>
-            <div class="glass st" spot tilt reveal="zoom" style="--d:.08s"><b [count]="24">0</b>repos GitHub</div>
-            <div class="glass st" spot tilt reveal="zoom" style="--d:.16s"><b [count]="10">0</b>technos</div>
-            <div class="glass st" spot tilt reveal="zoom" style="--d:.24s"><b [count]="1">0</b>stage PFA</div>
+            <div class="fc" style="--z:1.3;--t:6.5s;--dly:-1s;--r0:-1deg;--r1:1deg"><div class="glass st" spot tilt reveal="zoom"><b [count]="3">0</b>projets</div></div>
+            <div class="fc" style="--z:.8;--t:7.5s;--dly:-3s;--r0:1deg;--r1:-1deg"><div class="glass st" spot tilt reveal="zoom" style="--d:.08s"><b [count]="24">0</b>repos GitHub</div></div>
+            <div class="fc" style="--z:1.5;--t:6s;--dly:-2s;--r0:-.8deg;--r1:.8deg"><div class="glass st" spot tilt reveal="zoom" style="--d:.16s"><b [count]="10">0</b>technos</div></div>
+            <div class="fc" style="--z:1;--t:8s;--dly:-4s;--r0:.8deg;--r1:-1deg"><div class="glass st" spot tilt reveal="zoom" style="--d:.24s"><b [count]="1">0</b>stage PFA</div></div>
           </div>
-          <div class="glass b-loc" spot reveal><span class="pin"><i></i></span><div><b>Youssoufia, Maroc 🇲🇦</b><small>Disponible pour stage &amp; alternance</small></div></div>
-          <div class="glass b-lang" spot reveal style="--d:.1s"><b>Langues</b><div class="pills"><span>Amazigh</span><span>Arabe</span><span>Français A2</span><span>Anglais A2</span></div></div>
-          <a class="glass b-cv" spot reveal style="--d:.2s" href="projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf"><b>Télécharger mon CV</b><small>PDF · 1 page</small><span class="arr">↓</span></a>
+          <div class="fc b-loc" style="--z:1.4;--t:7s;--dly:-1.5s;--r0:.6deg;--r1:-.8deg">
+            <div class="glass" spot reveal><span class="pin"><i></i></span><div><b>Youssoufia, Maroc 🇲🇦</b><small>Formation YouCode · UM6P</small></div></div>
+          </div>
+          <div class="fc b-lang" style="--z:.9;--t:9s;--dly:-5s;--r0:-.6deg;--r1:.6deg">
+            <div class="glass" spot reveal style="--d:.1s"><b>Langues</b><div class="pills"><span>Amazigh</span><span>Arabe</span><span>Français A2</span><span>Anglais A2</span></div></div>
+          </div>
+          <div class="fc b-cv" style="--z:1.2;--t:7.5s;--dly:-2.5s;--r0:.7deg;--r1:-.7deg">
+            <a class="glass" spot reveal style="--d:.2s" href="projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf"><b>Télécharger mon CV</b><small>PDF · 1 page</small><span class="arr">↓</span></a>
+          </div>
         </div>
       </section>
 
@@ -229,16 +255,38 @@ export class Py implements OnInit {
         </article>
       </section>
 
-      <!-- 04 · JOURNEY (zig-zag timeline) -->
+      <!-- 04 · JOURNEY (a road, a car) -->
       <section id="journey" class="sec">
         <div class="sech"><span class="eyebrow" scramble>04 / journey</span><h2><span split>Parcours</span></h2></div>
         <div class="tl" scrollFill>
+          <div class="road"><i class="dash"></i><i class="lit"></i></div>
+          <span class="start">DÉPART</span>
+          <div class="car" aria-hidden="true">
+            <span class="beam"></span>
+            <svg viewBox="0 0 40 80" width="40" height="80">
+              <defs><linearGradient id="cb" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#2f6bff"/><stop offset="1" stop-color="#1a3cb0"/></linearGradient></defs>
+              <rect x=".5" y="14" width="5" height="14" rx="2" fill="#05060a" stroke="#3a4260"/><rect x="34.5" y="14" width="5" height="14" rx="2" fill="#05060a" stroke="#3a4260"/>
+              <rect x=".5" y="52" width="5" height="14" rx="2" fill="#05060a" stroke="#3a4260"/><rect x="34.5" y="52" width="5" height="14" rx="2" fill="#05060a" stroke="#3a4260"/>
+              <rect x="5" y="5" width="30" height="72" rx="13" fill="url(#cb)"/>
+              <rect x="6" y="0" width="28" height="4" rx="2" fill="#0a1020"/>
+              <rect x="17.2" y="5" width="2" height="72" fill="#ff7a45"/><rect x="20.8" y="5" width="2" height="72" fill="#ff7a45"/>
+              <path d="M9 52 Q20 45 31 52 L29 62 Q20 65 11 62Z" fill="#070b18" stroke="#7ee8fa" stroke-opacity=".5"/>
+              <rect x="10" y="30" width="20" height="21" rx="5" fill="#0d1430"/>
+              <path d="M10 25 Q20 21 30 25 L29 30 L11 30Z" fill="#070b18"/>
+              <rect x="1" y="46" width="5" height="3" rx="1" fill="#1a3cb0"/><rect x="34" y="46" width="5" height="3" rx="1" fill="#1a3cb0"/>
+              <ellipse class="hl" cx="11" cy="74" rx="4" ry="2.2" fill="#fff"/><ellipse class="hl" cx="29" cy="74" rx="4" ry="2.2" fill="#fff"/>
+              <rect class="tail" x="8" y="6" width="7" height="3" rx="1.5"/><rect class="tail" x="25" y="6" width="7" height="3" rx="1.5"/>
+            </svg>
+            <span class="hud"><b>Départ</b></span>
+          </div>
           @for (e of timeline; track e.t; let i = $index) {
-            <div class="ti" [class.r]="i % 2" [reveal]="i % 2 ? 'right' : 'left'"><i></i>
+            <div class="ti" [class.r]="i % 2" [reveal]="i % 2 ? 'right' : 'left'" [attr.data-label]="e.y + ' · ' + e.c">
+              <i></i><span class="sign">{{ e.c }}</span>
               <div class="glass" spot><small>{{ e.d }}</small><h3>{{ e.t }}</h3><p>{{ e.s }}</p></div>
             </div>
           }
         </div>
+        <a class="finish" href="#contact" reveal magnet><span class="chk"></span>Prochaine destination : <b>ton projet</b> →</a>
       </section>
 
       <!-- 05 · CONTACT -->
@@ -258,7 +306,6 @@ export class Py implements OnInit {
 })
 export class App {
   zone = inject(NgZone);
-  cv = '/El_Makhtar_Laarif_CV.pdf';
   pct = signal(0); ready = signal(false); prog = signal(0); copied = signal(false); typed = signal(''); active = signal('');
   links = [{ id: 'about', t: 'À propos' }, { id: 'skills', t: 'Skills' }, { id: 'projects', t: 'Projets' }, { id: 'journey', t: 'Parcours' }];
   letters = 'Parlons-en'.split('');
@@ -278,7 +325,7 @@ export class App {
   <i class="p">stack</i>: [<i class="s">'Java'</i>, <i class="s">'Angular'</i>, <i class="s">'Laravel'</i>, <i class="s">'.NET'</i>],
   <i class="p">ai</i>: [<i class="s">'Spring AI'</i>, <i class="s">'RAG'</i>, <i class="s">'MCP'</i>],
   <i class="p">based</i>: <i class="s">'Youssoufia, Maroc 🇲🇦'</i>,
-  <i class="p">openToWork</i>: <i class="k">true</i>,
+  <i class="p">learning</i>: <i class="s">'AI Agents'</i>,
   <i class="p">coffee</i>: <i class="k">Infinity</i>,
 &#125;;`;
   rsClient = [{ src: 'projects/rs-c1.jpg', cap: 'Accueil' }, { src: 'projects/rs-c2.jpg', cap: 'La carte — filtres, recherche et panier' }, { src: 'projects/rs-c3.jpg', cap: 'Réservation de table en ligne' }, { src: 'projects/rs-c4.jpg', cap: 'Suivi des commandes en temps réel' }, { src: 'projects/rs-c5.jpg', cap: 'Connexion client' }];
@@ -286,10 +333,10 @@ export class App {
   ws = [{ src: 'projects/ws-1.jpg', cap: 'Plan d’étage & membres non affectés' }, { src: 'projects/ws-2.jpg', cap: 'Affectation à une salle selon le rôle' }, { src: 'projects/ws-3.jpg', cap: 'Détails du profil et expériences' }, { src: 'projects/ws-4.jpg', cap: 'Ajout d’un nouveau collaborateur' }];
   cl = [{ src: 'projects/cl-2.jpg', cap: 'Dashboard administrateur' }, { src: 'projects/cl-1.jpg', cap: 'Connexion' }, { src: 'projects/cl-3.jpg', cap: 'Gestion des médecins' }, { src: 'projects/cl-4.jpg', cap: 'Espace médecin' }];
   timeline = [
-    { d: '05/2026 – 07/2026 · Rabat', t: 'Stage PFA — Ibn Maroc Holding', s: 'Développeur Full Stack .NET sur NIDAM, plateforme SaaS centralisée, sécurisée et évolutive pour la gestion des dossiers clients.' },
-    { d: '2025 – en cours · Youssoufia', t: 'YouCode — UM6P', s: 'Formation Développeur Full Stack.' },
-    { d: '2024 – 2025 · Agadir', t: 'Faculté Ibn Zohr', s: '1ʳᵉ année en Électronique et Systèmes.' },
-    { d: '2023 – 2024 · El Guerdane', t: 'Lycée Al Irfane', s: 'Baccalauréat Sciences Physiques.' }];
+    { y: '2023', c: 'El Guerdane', d: '2023 – 2024 · El Guerdane', t: 'Lycée Al Irfane', s: 'Baccalauréat Sciences Physiques.' },
+    { y: '2024', c: 'Agadir', d: '2024 – 2025 · Agadir', t: 'Faculté Ibn Zohr', s: '1ʳᵉ année en Électronique et Systèmes.' },
+    { y: '2025', c: 'Youssoufia', d: '2025 – en cours · Youssoufia', t: 'YouCode — UM6P', s: 'Formation Développeur Full Stack.' },
+    { y: '2026', c: 'Rabat', d: '05/2026 – 07/2026 · Rabat', t: 'Stage PFA — Ibn Maroc Holding', s: 'Développeur Full Stack .NET sur NIDAM, plateforme SaaS centralisée, sécurisée et évolutive pour la gestion des dossiers clients.' }];
   constructor() {
     const id = setInterval(() => { this.pct.update(p => Math.min(100, p + 4 + ((Math.random() * 6) | 0))); if (this.pct() >= 100) { clearInterval(id); setTimeout(() => this.ready.set(true), 250); } }, 60);
     this.zone.runOutsideAngular(() => addEventListener('scroll', () => {
