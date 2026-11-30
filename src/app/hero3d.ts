@@ -14,14 +14,15 @@ export class Bg3d implements OnDestroy {
     const canvas = this.cv().nativeElement;
     let r: THREE.WebGLRenderer;
     try { r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch { return; }
-    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const mobile = innerWidth < 900 || matchMedia('(pointer:coarse)').matches, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    r.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
     const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x04060d, 0.026);
     const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 220); cam.position.set(0, 0, 8);
     const C = [0x22d3ee, 0x2f6bff, 0xff7a45, 0x7d96ff];
 
     // tunnel of rings
     const rings: THREE.Mesh[] = [];
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < (mobile ? 10 : 16); i++) {
       const m = new THREE.Mesh(new THREE.TorusGeometry(7 + (i % 3), 0.016, 8, 160), new THREE.MeshBasicMaterial({ color: C[i % 4], transparent: true, opacity: 0.4 }));
       m.position.z = -i * 8; m.rotation.z = i * 0.6; scene.add(m); rings.push(m);
     }
@@ -34,7 +35,7 @@ export class Bg3d implements OnDestroy {
       m.position.set(...spots[i]); m.userData['s'] = 0.2 + Math.random() * 0.3; scene.add(m); return m;
     });
     // star field
-    const n = 3200, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), tmp = new THREE.Color();
+    const n = mobile ? 1200 : 3200, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), tmp = new THREE.Color();
     for (let i = 0; i < n; i++) {
       pos.set([(Math.random() - 0.5) * 80, (Math.random() - 0.5) * 50, 20 - Math.random() * 130], i * 3);
       tmp.setHex(C[(Math.random() * 4) | 0]).lerp(new THREE.Color(0xffffff), 0.5); col.set([tmp.r, tmp.g, tmp.b], i * 3);
@@ -46,7 +47,7 @@ export class Bg3d implements OnDestroy {
     let mx = 0, my = 0, sy = 0, camZ = 8;
     const mv = (e: MouseEvent) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; };
     const sc = () => (sy = scrollY / Math.max(1, document.body.scrollHeight - innerHeight));
-    const rs = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
+    const rs = () => { r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); const k = Math.min(1, cam.aspect / 1.4); shapes.forEach((m, i) => (m.position.x = spots[i][0] * k)); };
     addEventListener('mousemove', mv); addEventListener('scroll', sc, { passive: true }); addEventListener('resize', rs); rs(); sc();
     const clock = new THREE.Clock(); let raf = 0;
     const loop = () => {
@@ -59,8 +60,9 @@ export class Bg3d implements OnDestroy {
       stars.rotation.z = t * 0.01;
       r.render(scene, cam); raf = requestAnimationFrame(loop);
     };
-    loop();
-    this.stop = () => { cancelAnimationFrame(raf); removeEventListener('mousemove', mv); removeEventListener('scroll', sc); removeEventListener('resize', rs); r.dispose(); };
+    const once = () => { camZ = 8 - sy * 80; cam.position.set(0, 0, camZ); cam.lookAt(0, 0, camZ - 10); r.render(scene, cam); };
+    if (reduce) { once(); addEventListener('scroll', once, { passive: true }); addEventListener('resize', once); } else loop();
+    this.stop = () => { cancelAnimationFrame(raf); removeEventListener('scroll', once); removeEventListener('resize', once); removeEventListener('mousemove', mv); removeEventListener('scroll', sc); removeEventListener('resize', rs); r.dispose(); };
   }
   ngOnDestroy() { this.stop(); }
 }

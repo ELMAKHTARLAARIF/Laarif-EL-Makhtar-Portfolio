@@ -90,6 +90,8 @@ export class ScrollFill {
 export class Parallax {
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   @HostListener('mousemove', ['$event']) m(e: MouseEvent) { const r = this.el.getBoundingClientRect(); this.el.style.setProperty('--mx', String(((e.clientX - r.left) / r.width) * 2 - 1)); this.el.style.setProperty('--my', String(((e.clientY - r.top) / r.height) * 2 - 1)); }
+  @HostListener('touchmove', ['$event']) t(e: TouchEvent) { const r = this.el.getBoundingClientRect(), p = e.touches[0]; this.el.style.setProperty('--mx', String(Math.max(-1, Math.min(1, ((p.clientX - r.left) / r.width) * 2 - 1)))); this.el.style.setProperty('--my', String(Math.max(-1, Math.min(1, ((p.clientY - r.top) / r.height) * 2 - 1)))); }
+  @HostListener('touchend') te() { this.l(); }
   @HostListener('mouseleave') l() { this.el.style.setProperty('--mx', '0'); this.el.style.setProperty('--my', '0'); }
 }
 /** Scroll parallax: element drifts vertically at its own speed (--py). */
@@ -122,7 +124,7 @@ export class Py implements OnInit {
 
     <header class="nav">
       <div class="pill">
-        <a href="#top" class="logo">
+        <a href="#top" class="logo" (click)="closeMenu()">
           <span class="av"><img src="/projects/avatar-512.webp" width="40" height="40" alt=""/></span>EML<span>.</span>
         </a>
         <nav>
@@ -130,6 +132,12 @@ export class Py implements OnInit {
           <a class="dl" href="/projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf">CV ↓</a>
           <a href="#contact" class="cta" magnet>Contact</a>
         </nav>
+        <button class="burger" [class.open]="menu()" (click)="toggleMenu()" [attr.aria-expanded]="menu()" aria-label="Menu"><i></i><i></i></button>
+      </div>
+      <div class="mnav" [class.open]="menu()" (click)="closeMenu()">
+        @for (l of links; track l.id; let i = $index) { <a [href]="'#' + l.id" [class.on]="active() === l.id" [style.--i]="i">{{ l.t }}</a> }
+        <a class="dl" [style.--i]="4" href="/projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf">↓ Télécharger mon CV</a>
+        <a href="#contact" class="cta" [style.--i]="5">Contact</a>
       </div>
     </header>
 
@@ -137,7 +145,7 @@ export class Py implements OnInit {
       <div class="fx"><div class="aurora"><i></i><i></i><i></i></div><div class="floor"></div></div>
 
       <section class="hero" parallax>
-        <div class="htxt">
+        <div class="htxt"><p class="tag"><i></i> Disponible · stage & alternance</p>
           <h1 class="mega"><span class="ln"><span>El Makhtar</span></span><span class="ln"><span class="grad">Laarif</span></span></h1>
           <p class="role">&gt; {{ typed() }}<b class="caret"></b></p>
           <p class="sub">Je conçois des applications web performantes — de l’API Java à l’interface Angular.</p>
@@ -208,7 +216,7 @@ export class Py implements OnInit {
       <section id="skills" class="sec">
         <div class="sech"><span class="eyebrow" scramble>02 / skills</span><h2><span split>Compétences</span></h2></div>
         <div class="skgrid">
-          <div class="sphere" reveal="zoom"><skill-sphere/><p class="mut">Passe la souris sur la sphère pour la faire tourner.</p></div>
+          <div class="sphere" reveal="zoom"><skill-sphere/><p class="mut">Passe la souris (ou glisse le doigt) sur la sphère pour la faire tourner.</p></div>
           <div class="groups">
             @for (g of skills; track g.t; let i = $index) {
               <div class="glass sk" spot reveal [style.--d]="i * 0.07 + 's'"><h3><i>{{ g.i }}</i>{{ g.t }}</h3>
@@ -306,6 +314,7 @@ export class Py implements OnInit {
 })
 export class App {
   zone = inject(NgZone);
+  menu = signal(false);
   pct = signal(0); ready = signal(false); prog = signal(0); copied = signal(false); typed = signal(''); active = signal('');
   links = [{ id: 'about', t: 'À propos' }, { id: 'skills', t: 'Skills' }, { id: 'projects', t: 'Projets' }, { id: 'journey', t: 'Parcours' }];
   letters = 'Parlons-en'.split('');
@@ -347,5 +356,9 @@ export class App {
     let ri = 0, ci = 0, del = false;
     setInterval(() => { const w = this.roles[ri]; ci += del ? -1 : 1; this.typed.set(w.slice(0, ci)); if (!del && ci === w.length) { del = true; ci += 12; } else if (del && ci <= 0) { del = false; ri = (ri + 1) % this.roles.length; } }, 70);
   }
+  toggleMenu() { this.menu.update(v => !v); document.body.classList.toggle('lock', this.menu()); }
+  closeMenu() { if (this.menu()) { this.menu.set(false); document.body.classList.remove('lock'); } }
+  @HostListener('window:keydown.escape') esc() { this.closeMenu(); }
+  @HostListener('window:resize') rs() { if (innerWidth > 900) this.closeMenu(); }
   copy() { navigator.clipboard?.writeText('mokhtarlaarif54@gmail.com'); this.copied.set(true); setTimeout(() => this.copied.set(false), 1800); }
 }
