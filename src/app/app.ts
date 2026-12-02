@@ -163,7 +163,7 @@ export class Float implements OnInit, OnDestroy {
 
     <main id="top" [class.go]="ready()">
       <section class="hero" parallax>
-        <div class="htxt"><p class="tag"><i></i> Disponible · stage & alternance</p>
+        <div class="htxt">
           <h1 class="mega"><span class="ln"><span>El Makhtar</span></span><span class="ln"><span class="grad">Laarif</span></span></h1>
           <p class="role">&gt; {{ typed() }}<b class="caret"></b></p>
           <p class="sub">Je conçois des applications web performantes — de l’API Java à l’interface Angular.</p>
