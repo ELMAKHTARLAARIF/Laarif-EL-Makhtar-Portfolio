@@ -1,4 +1,4 @@
-import { Component, Directive, ElementRef, HostListener, Input, NgZone, OnInit, inject, signal } from '@angular/core';
+import { Component, Directive, ElementRef, HostListener, Input, NgZone, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { Bg3d } from './hero3d';
 import { Cursor, Shots, SkillSphere } from './widgets';
 
@@ -103,8 +103,28 @@ export class Py implements OnInit {
   @HostListener('window:scroll') s() { const r = this.el.getBoundingClientRect(); this.el.style.setProperty('--py', (r.top + r.height / 2 - innerHeight / 2) * -this.f + 'px'); }
 }
 
+/** Floating in space: element lags/leads the scroll by its depth and tilts a little, plus a gentle drift (CSS). float="1.2" = depth, negative = tilts the other way. */
+const FLOATS = new Set<Float>(); let floatBound = false;
+@Directive({ selector: '[float]' })
+export class Float implements OnInit, OnDestroy {
+  @Input('float') z: number | string = 1;
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  ngOnInit() {
+    FLOATS.add(this); this.el.classList.add('fl');
+    this.el.style.setProperty('--z', String(Math.abs(+this.z || 1))); this.el.style.setProperty('--t', (7 + Math.random() * 4).toFixed(1) + 's'); this.el.style.setProperty('--dly', '-' + (Math.random() * 6).toFixed(1) + 's');
+    if (!floatBound) { floatBound = true; let q = false; const h = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; FLOATS.forEach(f => f.update()); }); }; addEventListener('scroll', h, { passive: true }); addEventListener('resize', h); }
+    this.update();
+  }
+  ngOnDestroy() { FLOATS.delete(this); }
+  update() {
+    const r = this.el.getBoundingClientRect(), vh = innerHeight; if (r.bottom < -250 || r.top > vh + 250) return;
+    const c = (r.top + r.height / 2 - vh / 2) / vh, z = +this.z || 1;
+    this.el.style.setProperty('--fy', (-c * 38 * Math.abs(z)).toFixed(1)); this.el.style.setProperty('--rz', (c * 2.2 * Math.sign(z)).toFixed(2));
+  }
+}
+
 @Component({
-  selector: 'app-root', imports: [Bg3d, Cursor, Shots, SkillSphere, Tilt, Magnet, Spot, Reveal, Split, Scramble, Count, ScrollFill, Parallax, Py],
+  selector: 'app-root', imports: [Bg3d, Cursor, Shots, SkillSphere, Tilt, Magnet, Spot, Reveal, Split, Scramble, Count, ScrollFill, Parallax, Py, Float],
   template: `
     <app-cursor/>
     <bg-3d/>
@@ -142,8 +162,6 @@ export class Py implements OnInit {
     </header>
 
     <main id="top" [class.go]="ready()">
-      <div class="fx"><div class="aurora"><i></i><i></i><i></i></div><div class="floor"></div></div>
-
       <section class="hero" parallax>
         <div class="htxt"><p class="tag"><i></i> Disponible · stage & alternance</p>
           <h1 class="mega"><span class="ln"><span>El Makhtar</span></span><span class="ln"><span class="grad">Laarif</span></span></h1>
@@ -174,13 +192,7 @@ export class Py implements OnInit {
       </div>
 
       <!-- 01 · ABOUT (floating in space) -->
-      <section id="about" class="sec space-sec" parallax>
-        <div class="space" aria-hidden="true">
-          <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-          <div class="planet"></div>
-          <div class="orbits"><div class="ring"><b></b></div><div class="ring r2"><b></b></div></div>
-          <i class="shoot"></i><i class="shoot s2"></i>
-        </div>
+      <section id="about" class="sec">
         <div class="sech"><span class="eyebrow" scramble>01 / about</span><h2><span split>À propos</span></h2></div>
         <div class="float-grid">
           <div class="fc b-intro" style="--z:1.1;--t:8s;--dly:0s;--r0:-.5deg;--r1:.7deg">
@@ -216,10 +228,10 @@ export class Py implements OnInit {
       <section id="skills" class="sec">
         <div class="sech"><span class="eyebrow" scramble>02 / skills</span><h2><span split>Compétences</span></h2></div>
         <div class="skgrid">
-          <div class="sphere" reveal="zoom"><skill-sphere/><p class="mut">Passe la souris (ou glisse le doigt) sur la sphère pour la faire tourner.</p></div>
+          <div class="sphere" reveal="zoom" float="0.7"><skill-sphere/><p class="mut">Passe la souris (ou glisse le doigt) sur la sphère pour la faire tourner.</p></div>
           <div class="groups">
             @for (g of skills; track g.t; let i = $index) {
-              <div class="glass sk" spot reveal [style.--d]="i * 0.07 + 's'"><h3><i>{{ g.i }}</i>{{ g.t }}</h3>
+              <div class="glass sk" spot reveal [float]="i % 2 ? -1.1 : 1.1" [style.--d]="i * 0.07 + 's'"><h3><i>{{ g.i }}</i>{{ g.t }}</h3>
                 <div class="pills">@for (s of g.l; track s) { <span>{{ s }}</span> }</div></div>
             }
           </div>
@@ -237,9 +249,9 @@ export class Py implements OnInit {
               <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/Gestion_restaurant" target="_blank" magnet>Voir le code ↗</a></div>
           </div>
           <h4 class="sub"><span>Espace client</span> site public</h4>
-          <shots [list]="rsClient"/>
+          <shots [list]="rsClient" float="0.6"/>
           <h4 class="sub admin"><span>Espace administrateur</span> dashboard sécurisé</h4>
-          <shots [list]="rsAdmin"/>
+          <shots [list]="rsAdmin" float="-0.6"/>
         </article>
 
         <article class="chap" reveal="flip">
@@ -249,7 +261,7 @@ export class Py implements OnInit {
               <div class="pills"><span>HTML</span><span>CSS</span><span>JavaScript ES6</span><span>localStorage</span></div>
               <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/Virtual_Workspace" target="_blank" magnet>Voir le code ↗</a></div>
           </div>
-          <shots [list]="ws"/>
+          <shots [list]="ws" float="0.6"/>
         </article>
 
         <article class="chap" reveal="flip">
@@ -259,7 +271,7 @@ export class Py implements OnInit {
               <div class="pills"><span>Java</span><span>JSP · JSTL</span><span>Servlets</span><span>Hibernate</span><span>PostgreSQL</span><span>Maven</span></div>
               <a class="lnk" href="https://github.com/ELMAKHTARLAARIF/clinic-manager" target="_blank" magnet>Voir le code ↗</a></div>
           </div>
-          <shots [list]="cl"/>
+          <shots [list]="cl" float="-0.6"/>
         </article>
       </section>
 
@@ -290,18 +302,18 @@ export class Py implements OnInit {
           @for (e of timeline; track e.t; let i = $index) {
             <div class="ti" [class.r]="i % 2" [reveal]="i % 2 ? 'right' : 'left'" [attr.data-label]="e.y + ' · ' + e.c">
               <i></i><span class="sign">{{ e.c }}</span>
-              <div class="glass" spot><small>{{ e.d }}</small><h3>{{ e.t }}</h3><p>{{ e.s }}</p></div>
+              <div class="glass" spot [float]="i % 2 ? -0.8 : 0.8"><small>{{ e.d }}</small><h3>{{ e.t }}</h3><p>{{ e.s }}</p></div>
             </div>
           }
         </div>
-        <a class="finish" href="#contact" reveal magnet><span class="chk"></span>Prochaine destination : <b>ton projet</b> →</a>
+        <a class="finish" href="#contact" reveal magnet float="0.5"><span class="chk"></span>Prochaine destination : <b>ton projet</b> →</a>
       </section>
 
       <!-- 05 · CONTACT -->
       <section id="contact" class="sec center">
         <div class="blob"></div>
         <p class="mut" reveal>Un projet, un stage, une idée ?</p>
-        <h2 class="giant" reveal="zoom">@for (c of letters; track $index) { <span class="gl" [style.--i]="$index">{{ c }}</span> }<span class="gl grad">.</span></h2>
+        <h2 class="giant" reveal="zoom" float="0.5">@for (c of letters; track $index) { <span class="gl" [style.--i]="$index">{{ c }}</span> }<span class="gl grad">.</span></h2>
         <div class="btns" reveal style="--d:.15s">
           <button class="btn" magnet (click)="copy()">{{ copied() ? 'Copié ✔' : 'mokhtarlaarif54@gmail.com' }}</button>
           <a class="btn cv" magnet href="projects/El_Makhtar_Laarif_cv.pdf" download="El_Makhtar_Laarif_cv.pdf">↓ Télécharger mon CV</a>
@@ -353,6 +365,12 @@ export class App {
       let a = ''; for (const l of this.links) { const el = document.getElementById(l.id); if (el && el.getBoundingClientRect().top < innerHeight * 0.45) a = l.id; }
       this.zone.run(() => { this.prog.set(p); if (a !== this.active()) this.active.set(a); });
     }, { passive: true }));
+    this.zone.runOutsideAngular(() => {
+      const root = document.documentElement; let q = false, px = 0, py = 0;
+      const push = () => { q = false; root.style.setProperty('--mx', String(px)); root.style.setProperty('--my', String(py)); };
+      const set = (x: number, y: number) => { px = +(x / innerWidth * 2 - 1).toFixed(3); py = +(y / innerHeight * 2 - 1).toFixed(3); if (!q) { q = true; requestAnimationFrame(push); } };
+      addEventListener('mousemove', e => set(e.clientX, e.clientY)); addEventListener('touchmove', e => set(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    });
     let ri = 0, ci = 0, del = false;
     setInterval(() => { const w = this.roles[ri]; ci += del ? -1 : 1; this.typed.set(w.slice(0, ci)); if (!del && ci === w.length) { del = true; ci += 12; } else if (del && ci <= 0) { del = false; ri = (ri + 1) % this.roles.length; } }, 70);
   }
