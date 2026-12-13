@@ -133,7 +133,7 @@ export class Float implements OnInit, OnDestroy {
       <div class="ld">
         <img class="ldimg"
              src="/projects/profile-1254.webp"
-             srcset="/projects/profile-1254.webp 800w, /projects/profile-1254.webp 800w"
+             srcset="/projects/img_1.png, /projects/profile-1254.webp 800w"
              sizes="min(340px, 80vw)"
              width="340" height="340"
              fetchpriority="high"
@@ -176,7 +176,7 @@ export class Float implements OnInit, OnDestroy {
         <div class="scene">
           <div class="photo">
             <img src="/projects/profile-800.webp"
-                 srcset="/projects/profile-1254.webp 600w, /projects/profile-1254.webp 900w"
+                 srcset="/projects/img_1.png, /projects/profile-1254.webp 900w"
                  sizes="(max-width: 860px) 300px, 380px"
                  width="380" height="475"
                  fetchpriority="high"
