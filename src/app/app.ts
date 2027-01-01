@@ -12,14 +12,7 @@ import {
 import { Backdrop } from './hero3d';
 import { Shots } from './widgets';
 
-/* ─────────────────────────────────────────────────────────────
-   EL MAKHTAR LAARIF — Portfolio v4 (SEO + responsive + pro)
-   Black / red editorial design, alive but not noisy:
-   reveal variants, tilt portrait, count-up stats, marquee,
-   travelling route dots, autoplay galleries, animated backdrop.
-   Projects: Restaurant (Laravel) · Covoiturage (Spring Boot
-   REST API, front-end designed as mock screens) · Clinic (Java EE).
-   ───────────────────────────────────────────────────────────── */
+
 
 /** Scroll reveal with variants: reveal="left|right|zoom" (default: rise). */
 @Directive({ selector: '[reveal]' })
@@ -29,15 +22,16 @@ export class Reveal implements OnInit, OnDestroy {
   private io?: IntersectionObserver;
 
   ngOnInit() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     this.el.classList.add('rv');
     if (this.kind) this.el.classList.add('rv-' + this.kind);
     this.io = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
-          this.el.classList.add('in');
-          this.io?.disconnect();
-        },
-        { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        this.el.classList.add('in');
+        this.io?.disconnect();
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
     );
     this.io.observe(this.el);
   }
@@ -47,27 +41,42 @@ export class Reveal implements OnInit, OnDestroy {
   }
 }
 
-/** Gentle 3D tilt following the mouse (portrait, principle cards). */
+/** Gentle 3D tilt — mouse/trackpad only, rAF-throttled, off for reduced motion. */
 @Directive({ selector: '[tilt]' })
-export class Tilt {
+export class Tilt implements OnDestroy {
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private raf = 0;
+  private enabled =
+    typeof matchMedia !== 'undefined' &&
+    matchMedia('(pointer: fine)').matches &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   @HostListener('mousemove', ['$event'])
   onMove(event: MouseEvent) {
-    const rect = this.el.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    this.el.style.transform =
-        'perspective(900px) rotateY(' + (x * 10).toFixed(2) + 'deg) rotateX(' + (-y * 10).toFixed(2) + 'deg)';
+    if (!this.enabled || this.raf) return;
+    const { clientX, clientY } = event;
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0;
+      const rect = this.el.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width - 0.5;
+      const y = (clientY - rect.top) / rect.height - 0.5;
+      this.el.style.transform =
+        'perspective(900px) rotateY(' + (x * 8).toFixed(2) + 'deg) rotateX(' + (-y * 8).toFixed(2) + 'deg)';
+    });
   }
 
   @HostListener('mouseleave')
   onLeave() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
     this.el.style.transform = '';
+  }
+
+  ngOnDestroy() {
+    cancelAnimationFrame(this.raf);
   }
 }
 
-/** Count-up number when it scrolls into view. */
 @Directive({ selector: '[count]' })
 export class Count implements OnDestroy {
   @Input('count') to = 0;
@@ -81,6 +90,10 @@ export class Count implements OnDestroy {
     this.io = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       this.io?.disconnect();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        el.textContent = String(this.to).padStart(this.countPad, '0') + this.countSuffix;
+        return;
+      }
       const start = performance.now();
       const step = (now: number) => {
         const k = Math.min(1, (now - start) / 1400);
@@ -119,9 +132,9 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
       <nav class="nav-links" aria-label="Navigation principale">
         @for (link of links; track link.id) {
           <a
-              [href]="'#' + link.id"
-              [class.on]="active() === link.id"
-              [attr.aria-current]="active() === link.id ? 'true' : null">{{ link.label }}</a>
+            [href]="'#' + link.id"
+            [class.on]="active() === link.id"
+            [attr.aria-current]="active() === link.id ? 'true' : null">{{ link.label }}</a>
         }
       </nav>
 
@@ -130,11 +143,11 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
           CV <span aria-hidden="true">↓</span>
         </a>
         <button
-            class="burger"
-            [class.open]="menu()"
-            (click)="toggleMenu()"
-            [attr.aria-expanded]="menu()"
-            aria-label="Menu">
+          class="burger"
+          [class.open]="menu()"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menu()"
+          aria-label="Menu">
           <i></i><i></i>
         </button>
       </div>
@@ -192,12 +205,12 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
             <span class="portrait-disc" aria-hidden="true"></span>
             <div class="portrait-frame">
               <img
-                  class="portrait"
-                  src="/projects/profile-black-red.jpg"
-                  width="864"
-                  height="1152"
-                  fetchpriority="high" decoding="async"
-                  alt="Portrait d’El Makhtar Laarif" />
+                class="portrait"
+                src="/projects/profile-black-red.webp"
+                width="800"
+                height="1067"
+                fetchpriority="high" decoding="async"
+                alt="Portrait d’El Makhtar Laarif" />
               <span class="portrait-shade" aria-hidden="true"></span>
               <figcaption class="portrait-tag">EML<span class="red">.</span> — 2026</figcaption>
             </div>
@@ -233,10 +246,10 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
         </div>
 
         <div class="filters" role="group" aria-label="Filtrer les projets par stack">
-          <button [class.on]="filter() === 'all'" (click)="filter.set('all')">Tous</button>
-          <button [class.on]="filter() === 'laravel'" (click)="filter.set('laravel')">Laravel</button>
-          <button [class.on]="filter() === 'spring'" (click)="filter.set('spring')">Spring Boot</button>
-          <button [class.on]="filter() === 'java'" (click)="filter.set('java')">Java EE</button>
+          <button type="button" [class.on]="filter() === 'all'" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">Tous</button>
+          <button type="button" [class.on]="filter() === 'laravel'" [attr.aria-pressed]="filter() === 'laravel'" (click)="filter.set('laravel')">Laravel</button>
+          <button type="button" [class.on]="filter() === 'spring'" [attr.aria-pressed]="filter() === 'spring'" (click)="filter.set('spring')">Spring Boot</button>
+          <button type="button" [class.on]="filter() === 'java'" [attr.aria-pressed]="filter() === 'java'" (click)="filter.set('java')">Java EE</button>
         </div>
 
         @if (show('laravel')) {
@@ -258,7 +271,7 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
                   <li>Laravel</li><li>PHP</li><li>Blade</li><li>Tailwind CSS</li><li>MySQL</li><li>Stripe</li>
                 </ul>
                 <a class="project-link" href="https://github.com/ELMAKHTARLAARIF/Gestion_restaurant" target="_blank" rel="noopener">
-                  Voir le code <span aria-hidden="true">↗</span>
+                  Code du projet Restaurant Management sur GitHub <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
@@ -314,7 +327,7 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
                   <li><b>PATCH</b> /api/…/trajets/{{ '{' }}id{{ '}' }}/terminer</li>
                 </ul>
                 <a class="project-link" href="https://github.com/ELMAKHTARLAARIF/covoiturage" target="_blank" rel="noopener">
-                  Voir le code <span aria-hidden="true">↗</span>
+                  Code du projet Covoiturage sur GitHub <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
@@ -341,7 +354,7 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
                   <li>Java</li><li>JSP · JSTL</li><li>Servlets</li><li>Hibernate</li><li>PostgreSQL</li><li>Maven</li>
                 </ul>
                 <a class="project-link" href="https://github.com/ELMAKHTARLAARIF/clinic-manager" target="_blank" rel="noopener">
-                  Voir le code <span aria-hidden="true">↗</span>
+                  Code du projet Clinic Manager sur GitHub <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
@@ -531,7 +544,7 @@ type ProjectFilter = 'all' | 'laravel' | 'spring' | 'java';
     </footer>
   `,
 })
-export class App {
+export class App implements OnInit, OnDestroy {
   menu = signal(false);
   copied = signal(false);
   progress = signal(0);
@@ -596,7 +609,7 @@ export class App {
   ];
 
   marquee =
-      'JAVA ✦ SPRING BOOT ✦ ANGULAR ✦ LARAVEL ✦ .NET ✦ POSTGRESQL ✦ DOCKER ✦ SPRING AI ✦ RAG ✦ MCP ✦ ';
+    'JAVA ✦ SPRING BOOT ✦ ANGULAR ✦ LARAVEL ✦ .NET ✦ POSTGRESQL ✦ DOCKER ✦ SPRING AI ✦ RAG ✦ MCP ✦ ';
 
   principles = [
     {
@@ -653,34 +666,34 @@ export class App {
   ];
 
   rsClient = [
-    { src: '/projects/rs-c1.jpg', cap: 'Accueil' },
-    { src: '/projects/rs-c2.jpg', cap: 'La carte — filtres, recherche et panier' },
-    { src: '/projects/rs-c3.jpg', cap: 'Réservation de table en ligne' },
-    { src: '/projects/rs-c4.jpg', cap: 'Suivi des commandes en temps réel' },
-    { src: '/projects/rs-c5.jpg', cap: 'Connexion client' },
+    { src: '/projects/rs-c1.webp', cap: 'Accueil' },
+    { src: '/projects/rs-c2.webp', cap: 'La carte — filtres, recherche et panier' },
+    { src: '/projects/rs-c3.webp', cap: 'Réservation de table en ligne' },
+    { src: '/projects/rs-c4.webp', cap: 'Suivi des commandes en temps réel' },
+    { src: '/projects/rs-c5.webp', cap: 'Connexion client' },
   ];
 
   rsAdmin = [
-    { src: '/projects/rs-a1.jpg', cap: 'Tableau de bord & statistiques' },
-    { src: '/projects/rs-a2.jpg', cap: 'Gestion des commandes (pipeline)' },
-    { src: '/projects/rs-a3.jpg', cap: 'Gestion des réservations' },
-    { src: '/projects/rs-a4.jpg', cap: 'Ajout d’un plat à la carte' },
-    { src: '/projects/rs-a5.jpg', cap: 'Gestion des clients' },
+    { src: '/projects/rs-a1.webp', cap: 'Tableau de bord & statistiques' },
+    { src: '/projects/rs-a2.webp', cap: 'Gestion des commandes (pipeline)' },
+    { src: '/projects/rs-a3.webp', cap: 'Gestion des réservations' },
+    { src: '/projects/rs-a4.webp', cap: 'Ajout d’un plat à la carte' },
+    { src: '/projects/rs-a5.webp', cap: 'Gestion des clients' },
   ];
 
   cov = [
-    { src: '/projects/cov-1.png', cap: 'Recherche de trajets par segment — GET /api/trajet/search' },
-    { src: '/projects/cov-2.png', cap: 'Détail d’un trajet multi-étapes — GET /api/trajets/{id}' },
-    { src: '/projects/cov-3.png', cap: 'Réservation d’un segment — POST /api/passagers/{id}/reservations' },
-    { src: '/projects/cov-4.png', cap: 'Espace conducteur — publier, terminer, annuler un trajet' },
-    { src: '/projects/cov-5.png', cap: 'Conducteurs, passagers, véhicules & carte de l’API' },
+    { src: '/projects/cov-1.webp', cap: 'Recherche de trajets par segment — GET /api/trajet/search' },
+    { src: '/projects/cov-2.webp', cap: 'Détail d’un trajet multi-étapes — GET /api/trajets/{id}' },
+    { src: '/projects/cov-3.webp', cap: 'Réservation d’un segment — POST /api/passagers/{id}/reservations' },
+    { src: '/projects/cov-4.webp', cap: 'Espace conducteur — publier, terminer, annuler un trajet' },
+    { src: '/projects/cov-5.webp', cap: 'Conducteurs, passagers, véhicules & carte de l’API' },
   ];
 
   cl = [
-    { src: '/projects/cl-2.jpg', cap: 'Dashboard administrateur' },
-    { src: '/projects/cl-1.jpg', cap: 'Connexion' },
-    { src: '/projects/cl-3.jpg', cap: 'Gestion des médecins' },
-    { src: '/projects/cl-4.jpg', cap: 'Espace médecin' },
+    { src: '/projects/cl-2.webp', cap: 'Dashboard administrateur' },
+    { src: '/projects/cl-1.webp', cap: 'Connexion' },
+    { src: '/projects/cl-3.webp', cap: 'Gestion des médecins' },
+    { src: '/projects/cl-4.webp', cap: 'Espace médecin' },
   ];
 
   show(kind: Exclude<ProjectFilter, 'all'>): boolean {
@@ -703,16 +716,37 @@ export class App {
     setTimeout(() => this.copied.set(false), 1800);
   }
 
-  @HostListener('window:scroll')
-  onScroll() {
-    const max = document.body.scrollHeight - innerHeight;
-    this.progress.set(max > 0 ? Math.min(100, (scrollY / max) * 100) : 0);
-    let current = '';
+  private scrollRaf = 0;
+  private sectionIo?: IntersectionObserver;
+  private onScroll = () => {
+    if (this.scrollRaf) return;
+    this.scrollRaf = requestAnimationFrame(() => {
+      this.scrollRaf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      this.progress.set(max > 0 ? Math.min(100, (scrollY / max) * 100) : 0);
+    });
+  };
+
+  ngOnInit() {
+    addEventListener('scroll', this.onScroll, { passive: true });
+    this.sectionIo = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) this.active.set(entry.target.id);
+        }
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
     for (const link of this.links) {
       const el = document.getElementById(link.id);
-      if (el && el.getBoundingClientRect().top < innerHeight * 0.45) current = link.id;
+      if (el) this.sectionIo.observe(el);
     }
-    if (current !== this.active()) this.active.set(current);
+  }
+
+  ngOnDestroy() {
+    removeEventListener('scroll', this.onScroll);
+    cancelAnimationFrame(this.scrollRaf);
+    this.sectionIo?.disconnect();
   }
 
   @HostListener('window:keydown.escape')

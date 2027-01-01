@@ -1,0 +1,54 @@
+PORTFOLIO v5 — LIGHTHOUSE-OPTIMIZED — INSTALL MAP
+==================================================
+
+1) src/app/
+   app.ts
+   hero3d.ts
+   widgets.ts
+
+2) src/
+   styles.css
+   index.html  <- paste ALL of index-head-seo.txt inside <head>,
+                  replacing old title/meta/font links.
+                  Set <html lang="fr">.
+                  Paste the <noscript> block (bottom of the txt)
+                  inside <body> after <app-root></app-root>.
+                  Do NOT put index-head-seo.txt in public/.
+
+3) public/
+   robots.txt
+   sitemap.xml
+   favicon.svg
+   site.webmanifest
+
+4) public/projects/
+   profile-black-red.webp
+   og-image.jpg
+   cov-1.webp ... cov-5.webp
+   rs-c1.webp ... rs-c5.webp
+   rs-a1.webp ... rs-a5.webp
+   cl-1.webp ... cl-4.webp
+   (keep your existing El_Makhtar_Laarif_cv.pdf there)
+
+5) Delete old images from public/projects/ after deploy works:
+   profile-black-red.jpg, cov-*.png, rs-*.jpg, cl-*.jpg
+
+6) angular.json: make sure "public" is in assets (Angular 17+ default:
+   { "glob": "**/*", "input": "public" }). If robots.txt/sitemap.xml
+   show the homepage instead of text/XML, this assets entry is missing.
+
+7) Commit + push. Vercel redeploys automatically.
+
+VERIFY AFTER DEPLOY
+- https://laarif.com/robots.txt  -> plain text starting "User-agent:"
+- https://laarif.com/sitemap.xml -> XML containing https://laarif.com/
+- View source: canonical https://laarif.com/, og:image, JSON-LD present,
+  no Google Fonts links.
+- Run Lighthouse (mobile) 2-3 times; scores vary per run/network.
+
+HONEST NOTE
+These changes target 100 in all four categories, but 100 Performance
+cannot be guaranteed on every run/device/network: Angular runtime size
+and Lighthouse's simulated throttling still count. Accessibility, Best
+Practices and SEO should reach 100 with the head + robots/sitemap
+correctly deployed.

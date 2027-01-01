@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Put this file where it is served at https://laarif.com/sitemap.xml
+     (Angular: public/sitemap.xml, and add it to angular.json assets if needed)
+     Update <lastmod> when you change the portfolio. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://laarif.com/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
