@@ -1,0 +1,163 @@
+<!-- ════════════════════════════════════════════════════════════════
+     SEO HEAD — paste this inside <head> of your src/index.html,
+     replacing the old <title> and meta tags. Keep your existing
+     <base href="/"> and anything Angular needs.
+     IMPORTANT: replace every YOUR-DOMAIN.com with your real domain
+     (example: elmakhtarlaarif.dev) here, in robots.txt and sitemap.xml.
+     ════════════════════════════════════════════════════════════════ -->
+
+<title>El Makhtar Laarif — Développeur Full Stack | Spring Boot, Angular, Laravel</title>
+<meta name="description" content="Portfolio d'El Makhtar Laarif, développeur Full Stack au Maroc (YouCode · UM6P). API REST Spring Boot, interfaces Angular, applications Laravel et IA générative. Projets : Covoiturage, Restaurant Management, Clinic Manager.">
+<meta name="author" content="El Makhtar Laarif">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://YOUR-DOMAIN.com/">
+<link rel="alternate" hreflang="fr" href="https://YOUR-DOMAIN.com/">
+<link rel="alternate" hreflang="x-default" href="https://YOUR-DOMAIN.com/">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="color-scheme" content="dark">
+
+<!-- Open Graph (Facebook, LinkedIn, WhatsApp…) -->
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="El Makhtar Laarif">
+<meta property="og:title" content="El Makhtar Laarif — Développeur Full Stack">
+<meta property="og:description" content="Spring Boot · Angular · Laravel · IA. Découvrez mes projets : Covoiturage, Restaurant Management, Clinic Manager.">
+<meta property="og:url" content="https://YOUR-DOMAIN.com/">
+<meta property="og:image" content="https://YOUR-DOMAIN.com/projects/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El Makhtar Laarif, développeur Full Stack">
+<meta property="og:locale" content="fr_FR">
+<meta property="profile:first_name" content="El Makhtar">
+<meta property="profile:last_name" content="Laarif">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="El Makhtar Laarif — Développeur Full Stack">
+<meta name="twitter:description" content="Spring Boot · Angular · Laravel · IA. Portfolio et projets d'El Makhtar Laarif, développeur Full Stack au Maroc.">
+<meta name="twitter:image" content="https://YOUR-DOMAIN.com/projects/og-image.jpg">
+
+<!-- Icons & PWA -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="projects/profile-black-red.jpg">
+<link rel="manifest" href="site.webmanifest">
+
+<!-- Performance: fonts + hero image first -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="projects/profile-black-red.jpg" fetchpriority="high">
+
+<!-- Structured data: helps Google understand who you are -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://YOUR-DOMAIN.com/#website",
+      "url": "https://YOUR-DOMAIN.com/",
+      "name": "El Makhtar Laarif — Portfolio",
+      "inLanguage": "fr",
+      "publisher": { "@id": "https://YOUR-DOMAIN.com/#person" }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://YOUR-DOMAIN.com/#profile",
+      "url": "https://YOUR-DOMAIN.com/",
+      "name": "El Makhtar Laarif — Développeur Full Stack",
+      "isPartOf": { "@id": "https://YOUR-DOMAIN.com/#website" },
+      "about": { "@id": "https://YOUR-DOMAIN.com/#person" },
+      "mainEntity": { "@id": "https://YOUR-DOMAIN.com/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://YOUR-DOMAIN.com/#person",
+      "name": "El Makhtar Laarif",
+      "givenName": "El Makhtar",
+      "familyName": "Laarif",
+      "jobTitle": "Développeur Full Stack",
+      "description": "Développeur Full Stack au Maroc : Java, Spring Boot, Angular, Laravel, .NET et IA générative (RAG, agents).",
+      "url": "https://YOUR-DOMAIN.com/",
+      "image": "https://YOUR-DOMAIN.com/projects/profile-black-red.jpg",
+      "email": "mailto:mokhtarlaarif54@gmail.com",
+      "telephone": "+212670983477",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Youssoufia",
+        "addressCountry": "MA"
+      },
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "YouCode — Université Mohammed VI Polytechnique (UM6P)"
+      },
+      "knowsLanguage": ["ar", "fr", "en"],
+      "knowsAbout": [
+        "Java", "Spring Boot", "Angular", "TypeScript", "PHP", "Laravel",
+        ".NET", "PostgreSQL", "MySQL", "Docker", "REST API",
+        "Spring AI", "LangChain", "RAG", "MCP"
+      ],
+      "sameAs": [
+        "https://github.com/ELMAKHTARLAARIF",
+        "https://linkedin.com/in/laarif-el-makhtar"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://YOUR-DOMAIN.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Qui est El Makhtar Laarif ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Développeur Full Stack basé à Youssoufia, au Maroc, formé à YouCode (Université Mohammed VI Polytechnique). Il travaille avec Java / Spring Boot, Angular, Laravel et .NET, avec un focus croissant sur l'IA générative."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quels projets peut-on voir dans ce portfolio ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Trois applications complètes : Restaurant Management (Laravel), Covoiturage (API REST Spring Boot de covoiturage multi-étapes avec réservation par segment) et Clinic Manager (Java EE). Le code de chaque projet est sur GitHub."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "El Makhtar Laarif est-il disponible pour un stage ou un projet ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui, il est disponible pour des projets et des opportunités. Contact : mokhtarlaarif54@gmail.com ou via LinkedIn. Le CV est téléchargeable depuis le portfolio."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelles technologies utilise El Makhtar Laarif ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Java, Spring Boot, Angular, TypeScript, PHP / Laravel, .NET, PostgreSQL, MySQL, Docker, Git — et côté IA : Spring AI, LangChain, RAG, pgvector et MCP."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<!-- ════════════════════════════════════════════════════════════════
+     Also: set <html lang="fr"> and paste this inside <body>,
+     after <app-root></app-root>:
+     ════════════════════════════════════════════════════════════════ -->
+<!--
+<noscript>
+  <h1>El Makhtar Laarif — Développeur Full Stack</h1>
+  <p>Portfolio d'El Makhtar Laarif, développeur Full Stack au Maroc (YouCode · UM6P) :
+     Spring Boot, Angular, Laravel, .NET et IA générative.
+     Projets : Covoiturage, Restaurant Management, Clinic Manager.
+     Contact : mokhtarlaarif54@gmail.com —
+     <a href="https://github.com/ELMAKHTARLAARIF">GitHub</a> ·
+     <a href="https://linkedin.com/in/laarif-el-makhtar">LinkedIn</a>.
+     Active JavaScript pour voir le portfolio complet.</p>
+</noscript>
+-->

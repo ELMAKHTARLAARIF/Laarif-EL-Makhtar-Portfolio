@@ -1,31 +1,25 @@
 {
-  "hash": "3dec1cb9",
-  "configHash": "eb91cdcc",
+  "hash": "f8174ea5",
+  "configHash": "5a593aaf",
   "lockfileHash": "4ac1674e",
-  "browserHash": "68a9c2f5",
+  "browserHash": "96bfea03",
   "optimized": {
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "f558624c",
+      "fileHash": "4f551c20",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "8d00227b",
-      "needsInterop": false
-    },
-    "three": {
-      "src": "../../../../../../node_modules/three/build/three.module.js",
-      "file": "three.js",
-      "fileHash": "ec5cfddf",
+      "fileHash": "270aee3b",
       "needsInterop": false
     },
     "zone.js": {
       "src": "../../../../../../node_modules/zone.js/fesm2015/zone.js",
       "file": "zone__js.js",
-      "fileHash": "d449d56e",
+      "fileHash": "1bbdbdf2",
       "needsInterop": true
     }
   },
