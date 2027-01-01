@@ -2,17 +2,16 @@
      SEO HEAD — paste this inside <head> of your src/index.html,
      replacing the old <title> and meta tags. Keep your existing
      <base href="/"> and anything Angular needs.
-     IMPORTANT: replace every YOUR-DOMAIN.com with your real domain
-     (example: elmakhtarlaarif.dev) here, in robots.txt and sitemap.xml.
+     Domain filled in: laarif.com (custom domain, connected via Vercel)
      ════════════════════════════════════════════════════════════════ -->
 
 <title>El Makhtar Laarif — Développeur Full Stack | Spring Boot, Angular, Laravel</title>
 <meta name="description" content="Portfolio d'El Makhtar Laarif, développeur Full Stack au Maroc (YouCode · UM6P). API REST Spring Boot, interfaces Angular, applications Laravel et IA générative. Projets : Covoiturage, Restaurant Management, Clinic Manager.">
 <meta name="author" content="El Makhtar Laarif">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
-<link rel="canonical" href="https://YOUR-DOMAIN.com/">
-<link rel="alternate" hreflang="fr" href="https://YOUR-DOMAIN.com/">
-<link rel="alternate" hreflang="x-default" href="https://YOUR-DOMAIN.com/">
+<link rel="canonical" href="https://laarif.com/">
+<link rel="alternate" hreflang="fr" href="https://laarif.com/">
+<link rel="alternate" hreflang="x-default" href="https://laarif.com/">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#050505">
@@ -23,8 +22,8 @@
 <meta property="og:site_name" content="El Makhtar Laarif">
 <meta property="og:title" content="El Makhtar Laarif — Développeur Full Stack">
 <meta property="og:description" content="Spring Boot · Angular · Laravel · IA. Découvrez mes projets : Covoiturage, Restaurant Management, Clinic Manager.">
-<meta property="og:url" content="https://YOUR-DOMAIN.com/">
-<meta property="og:image" content="https://YOUR-DOMAIN.com/projects/og-image.jpg">
+<meta property="og:url" content="https://laarif.com/">
+<meta property="og:image" content="https://laarif.com/projects/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="El Makhtar Laarif, développeur Full Stack">
@@ -36,7 +35,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="El Makhtar Laarif — Développeur Full Stack">
 <meta name="twitter:description" content="Spring Boot · Angular · Laravel · IA. Portfolio et projets d'El Makhtar Laarif, développeur Full Stack au Maroc.">
-<meta name="twitter:image" content="https://YOUR-DOMAIN.com/projects/og-image.jpg">
+<meta name="twitter:image" content="https://laarif.com/projects/og-image.jpg">
 
 <!-- Icons & PWA -->
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -56,31 +55,31 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://YOUR-DOMAIN.com/#website",
-      "url": "https://YOUR-DOMAIN.com/",
+      "@id": "https://laarif.com/#website",
+      "url": "https://laarif.com/",
       "name": "El Makhtar Laarif — Portfolio",
       "inLanguage": "fr",
-      "publisher": { "@id": "https://YOUR-DOMAIN.com/#person" }
+      "publisher": { "@id": "https://laarif.com/#person" }
     },
     {
       "@type": "ProfilePage",
-      "@id": "https://YOUR-DOMAIN.com/#profile",
-      "url": "https://YOUR-DOMAIN.com/",
+      "@id": "https://laarif.com/#profile",
+      "url": "https://laarif.com/",
       "name": "El Makhtar Laarif — Développeur Full Stack",
-      "isPartOf": { "@id": "https://YOUR-DOMAIN.com/#website" },
-      "about": { "@id": "https://YOUR-DOMAIN.com/#person" },
-      "mainEntity": { "@id": "https://YOUR-DOMAIN.com/#person" }
+      "isPartOf": { "@id": "https://laarif.com/#website" },
+      "about": { "@id": "https://laarif.com/#person" },
+      "mainEntity": { "@id": "https://laarif.com/#person" }
     },
     {
       "@type": "Person",
-      "@id": "https://YOUR-DOMAIN.com/#person",
+      "@id": "https://laarif.com/#person",
       "name": "El Makhtar Laarif",
       "givenName": "El Makhtar",
       "familyName": "Laarif",
       "jobTitle": "Développeur Full Stack",
       "description": "Développeur Full Stack au Maroc : Java, Spring Boot, Angular, Laravel, .NET et IA générative (RAG, agents).",
-      "url": "https://YOUR-DOMAIN.com/",
-      "image": "https://YOUR-DOMAIN.com/projects/profile-black-red.jpg",
+      "url": "https://laarif.com/",
+      "image": "https://laarif.com/projects/profile-black-red.jpg",
       "email": "mailto:mokhtarlaarif54@gmail.com",
       "telephone": "+212670983477",
       "address": {
@@ -105,7 +104,7 @@
     },
     {
       "@type": "FAQPage",
-      "@id": "https://YOUR-DOMAIN.com/#faq",
+      "@id": "https://laarif.com/#faq",
       "mainEntity": [
         {
           "@type": "Question",

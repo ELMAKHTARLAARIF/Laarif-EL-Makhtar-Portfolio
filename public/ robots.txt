@@ -1,9 +1,8 @@
 # El Makhtar Laarif — Portfolio
-# Replace YOUR-DOMAIN.com with your real domain.
-# Put this file where it is served at https://YOUR-DOMAIN.com/robots.txt
+# Put this file where it is served at https://laarif.com/robots.txt
 # (Angular: public/robots.txt, and add it to angular.json assets if needed)
 
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-DOMAIN.com/sitemap.xml
+Sitemap: https://laarif.com/sitemap.xml
